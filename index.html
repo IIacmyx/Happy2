@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днём Рождения! 🎉</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="shortcut icon" href="./icon/Happy-icon.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Pacifico&display=swap');
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f9a8d4 100%);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-handwritten {
+            font-family: 'Pacifico', cursive;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 40px 0 rgba(255, 105, 180, 0.15);
+        }
+
+        .text-glow {
+            text-shadow: 0 0 15px rgba(219, 39, 119, 0.3);
+        }
+
+        /* Balloon animation */
+        .balloon {
+            position: absolute;
+            bottom: -150px;
+            width: 50px;
+            height: 70px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            z-index: -1;
+            animation: float up linear infinite;
+        }
+
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 23px;
+            width: 2px;
+            height: 20px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+        }
+
+        /* Cake Styles */
+        .cake {
+            position: relative;
+            width: 200px;
+            height: 150px;
+            background: #f48fb1;
+            border-radius: 10px 10px 0 0;
+            margin: 50px auto;
+            box-shadow: inset 0 -15px 0 #f06292;
+        }
+        .cake::before {
+            content: "";
+            position: absolute;
+            top: 50px;
+            left: 0;
+            width: 200px;
+            height: 30px;
+            background: #ad1457;
+            opacity: 0.1;
+        }
+        .plate {
+            width: 240px;
+            height: 10px;
+            background: #e0e0e0;
+            position: absolute;
+            bottom: -10px;
+            left: -20px;
+            border-radius: 10px;
+        }
+        .candle {
+            position: absolute;
+            background-color: #7c4dff;
+            width: 12px;
+            height: 40px;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 4px 4px 0 0;
+        }
+        .flame {
+            position: absolute;
+            background-color: #ffca28;
+            width: 12px;
+            height: 18px;
+            top: -20px;
+            left: 0;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 10px #ffca28;
+            animation: flicker 0.6s infinite alternate;
+            cursor: pointer;
+        }
+        .flame.out {
+            display: none;
+        }
+        @keyframes flicker {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .gift-box {
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .gift-box:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+    <!-- Floating Balloons Container -->
+    <div id="balloons-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Main Content -->
+    <main class="max-w-2xl w-full glass rounded-3xl p-8 md:p-12 text-center animate__animated animate__fadeInUp">
+        <header class="mb-8">
+            <h1 class="text-4xl md:text-6xl font-black text-pink-600 mb-2 tracking-tight">
+                С ДНЁМ РОЖДЕНИЯ!
+            </h1>
+            <p class="font-handwritten text-2xl md:text-3xl text-pink-500 animate__animated animate__pulse animate__infinite">
+                Самого любимого человека!
+            </p>
+        </header>
+
+        <!-- The Cake Section -->
+        <div class="relative py-10 flex flex-col items-center">
+            <div class="cake">
+                <div class="plate"></div>
+                <div class="candle">
+                    <div id="flame" class="flame" onclick="extinguishCandle()"></div>
+                </div>
+            </div>
+            <p id="cake-instruction" class="text-sm font-semibold text-pink-800 mt-8 bg-pink-100/50 px-4 py-1 rounded-full">Нажми на огонь, чтобы загадать желание! ✨</p>
+        </div>
+
+        <!-- Message Section -->
+        <section id="main-message" class="space-y-6 text-gray-800 hidden">
+            <div class="p-6 bg-white/40 rounded-2xl shadow-inner">
+                <p class="text-lg md:text-xl leading-relaxed">
+                    Пусть этот день будет наполнен улыбками, радостью и бесконечным счастьем. 
+                    Желаю тебе, чтобы каждая мечта сбывалась, а каждый новый день приносил вдохновение и успех!
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4">
+                <div class="p-4 glass rounded-xl">
+                    <span class="block text-3xl mb-1">💖</span>
+                    <span class="text-xs font-bold uppercase">Любви</span>
+                </div>
+                <div class="p-4 glass rounded-xl">
+                    <span class="block text-3xl mb-1">🚀</span>
+                    <span class="text-xs font-bold uppercase">Успеха</span>
+                </div>
+                <div class="p-4 glass rounded-xl">
+                    <span class="block text-3xl mb-1">🌈</span>
+                    <span class="text-xs font-bold uppercase">Радости</span>
+                </div>
+            </div>
+
+            <button onclick="revealSurprise()" class="mt-8 px-8 py-4 bg-pink-600 text-white rounded-full font-bold shadow-lg hover:bg-pink-700 transition-all transform hover:scale-105 active:scale-95">
+                Открыть сюрприз 🎁
+            </button>
+        </section>
+
+        <!-- Hidden Surprise -->
+        <div id="surprise" class="hidden animate__animated animate__zoomIn">
+             <div class="mt-10 p-8 bg-gradient-to-br from-yellow-50 via-pink-50 to-purple-50 rounded-3xl border-4 border-dashed border-pink-300 shadow-inner">
+                <h3 class="text-2xl font-bold text-pink-700 mb-4">Твой виртуальный подарок! 🎁</h3>
+                <p class="text-gray-700 mb-6 leading-relaxed">
+                    Я дарю тебе этот виртуальный купон на <br>
+                    <span class="font-bold text-pink-600 text-xl">«1000 Счастливых Моментов»</span>,<br>
+                    которые обязательно случатся с тобой в этом году!
+                </p>
+                <div class="flex justify-center gap-4 text-4xl animate__animated animate__bounce animate__infinite">
+                    <span>✨</span><span>🎈</span><span>🍰</span>
+                </div>
+             </div>
+        </div>
+    </main>
+
+    <footer class="mt-12 text-pink-800/60 text-sm font-medium">
+        Сделано с ❤️ для тебя
+    </footer>
+
+    <script>
+        // Create random balloons
+        const balloonsContainer = document.getElementById('balloons-container');
+        const colors = [
+            'rgba(255, 113, 141, 0.7)', 
+            'rgba(253, 255, 106, 0.7)', 
+            'rgba(122, 252, 255, 0.7)', 
+            'rgba(255, 159, 243, 0.7)', 
+            'rgba(84, 160, 255, 0.7)', 
+            'rgba(95, 39, 205, 0.7)'
+        ];
+
+        function createBalloon() {
+            const balloon = document.createElement('div');
+            balloon.className = 'balloon';
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const left = Math.random() * 100;
+            const size = Math.random() * (70 - 30) + 30;
+            const duration = Math.random() * (15 - 8) + 8;
+
+            balloon.style.left = left + '%';
+            balloon.style.backgroundColor = color;
+            balloon.style.width = size + 'px';
+            balloon.style.height = (size * 1.3) + 'px';
+            balloon.style.animationDuration = duration + 's';
+            balloon.style.opacity = '0.7';
+
+            balloonsContainer.appendChild(balloon);
+
+            setTimeout(() => {
+                balloon.remove();
+            }, duration * 1000);
+        }
+
+        setInterval(createBalloon, 800);
+
+        // Initial burst of balloons
+        for(let i=0; i<15; i++) {
+            setTimeout(createBalloon, i * 200);
+        }
+
+        function extinguishCandle() {
+            const flame = document.getElementById('flame');
+            const instruction = document.getElementById('cake-instruction');
+            const message = document.getElementById('main-message');
+            
+            flame.classList.add('out');
+            instruction.innerText = 'Желание загадано! ✨';
+            
+            // Confetti explosion
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff0000', '#ffa500', '#ffff00', '#008000', '#0000ff', '#4b0082', '#ee82ee']
+            });
+
+            setTimeout(() => {
+                message.classList.remove('hidden');
+                message.classList.add('animate__animated', 'animate__fadeIn');
+            }, 1000);
+        }
+
+        function revealSurprise() {
+            const surprise = document.getElementById('surprise');
+            surprise.classList.remove('hidden');
+            
+            // Continuous confetti
+            var end = Date.now() + (3 * 1000);
+            var colors = ['#bb0000', '#ffffff', '#ff69b4'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+            
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+</body>
+</html>
